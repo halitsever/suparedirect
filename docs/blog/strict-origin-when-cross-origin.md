@@ -90,7 +90,7 @@ No. It is the browser's default referrer policy. DevTools shows it in the Genera
 
 ### What does strict-origin-when-cross-origin send?
 
-The full URL to the same origin, only the origin (such as https://example.com/) to other HTTPS sites, and nothing from an HTTPS page to an HTTP address.
+The full URL to the same origin, only the origin (such as `https://example.com/`) to other HTTPS sites, and nothing from an HTTPS page to an HTTP address.
 
 ## Related posts
 
