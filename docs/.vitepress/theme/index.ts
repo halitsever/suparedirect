@@ -6,11 +6,13 @@ import '@fontsource-variable/inter/wght.css'
 import './custom.css'
 import Landing from './Landing.vue'
 import LinkGenerator from './LinkGenerator.vue'
+import PolicyCheck from './PolicyCheck.vue'
 
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
     app.component('Landing', Landing)
     app.component('LinkGenerator', LinkGenerator)
+    app.component('PolicyCheck', PolicyCheck)
   },
 } satisfies Theme
