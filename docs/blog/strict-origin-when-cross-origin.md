@@ -76,7 +76,7 @@ For one script request:
 fetch(url, { referrerPolicy: 'no-referrer' })
 ```
 
-[Referrer-Policy best practices](/blog/referrer-policy-best-practices) compares every value and covers server configuration.
+The [Referrer-Policy calculator](/blog/referrer-policy-best-practices) shows what each value sends between two addresses, and covers server configuration.
 
 ## Where Suparedirect fits
 

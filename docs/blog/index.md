@@ -18,7 +18,7 @@ What rel=noopener and rel=noreferrer each do on a link, why target=_blank alread
 
 ## [Referrer-Policy header: best practices and every value](/blog/referrer-policy-best-practices)
 
-Every Referrer-Policy value in one table, a recommended default, fallback syntax, and how to set the header in nginx, Apache, IIS web.config and Express.
+See what Referer each Referrer-Policy value sends between two addresses, checked against Chrome. Best practices, plus nginx, Apache, IIS and Express setup.
 
 ## [Reading HTTP_REFERER in PHP and nginx](/blog/http-referer-php-nginx)
 
