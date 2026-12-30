@@ -1,7 +1,5 @@
 <p align="center" class="logo-section">
-<img src="./assets/icon.svg" height="80" width="80" alt="Suparedirect logo"/>
-</br>
-<img src="https://halitsever-api.vercel.app/api/repo-title?title=Suparedirect">
+<img src="assets/readme-banner.webp" width="100%" alt="Suparedirect: self-hosted anonymous link redirect"/>
 
 <p align="center">
 Self-hosted dereferer that hides the referrer: it turns any URL into an anonymous link that opens without the Referer header. Built on Node.js and Express, with a Docker image and a React stats dashboard<br>

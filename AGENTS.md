@@ -34,5 +34,5 @@ The project website is a VitePress site in `docs/`, published to `https://projec
 - Commit subjects in conventional-commit style, in English, subject line only: no body, no trailer.
 - Work on a branch and open a PR against `main`. The owner merges.
 - Write new text without emoji. Keep code comments short, one line where possible, and say why.
-- The README follows the owner's template. Keep every image served from `halitsever-api.vercel.app` byte-for-byte; only the `title=` value of `api/repo-title` and the issue wrapper link may be corrected.
+- The README follows the owner's template. Keep every image served from `halitsever-api.vercel.app` byte-for-byte; only the issue wrapper link may be corrected. `assets/readme-banner.webp` replaces the template's icon and `api/repo-title` image, so don't add them back.
 - Leave version bumps, publishing and Docker releases to the owner.
