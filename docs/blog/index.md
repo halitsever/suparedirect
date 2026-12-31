@@ -56,9 +56,9 @@ What an open redirect vulnerability is, how phishing uses it, OWASP's fixes with
 
 Why the HTTP header is spelled Referer while Referrer-Policy, document.referrer and rel=noreferrer use two r's, and which spelling each server expects.
 
-## [What rel nofollow tells search engines, and what it does not change](/blog/rel-nofollow)
+## [Do nofollow links help your SEO?](/blog/rel-nofollow)
 
-What rel=nofollow does for Google, when to use sponsored or ugc instead, and how it differs from noreferrer and noopener, which change the browser instead.
+Google treats nofollow as a hint and generally does not count the link, but readers still come through it. Paste a page to see which links are nofollow.
 
 ## [UTM parameters explained, and how they survive a hidden referrer](/blog/utm-parameters)
 
