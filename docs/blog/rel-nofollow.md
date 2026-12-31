@@ -1,20 +1,40 @@
 ---
-title: "rel nofollow: What It Does and How It Differs"
+title: "Do Nofollow Links Help SEO? Check a Page's Links"
 titleTemplate: false
-description: "What rel=nofollow does for Google, when to use sponsored or ugc instead, and how it differs from noreferrer and noopener, which change the browser instead."
-headline: "What rel nofollow tells search engines, and what it does not change"
+description: "Google treats nofollow as a hint and generally does not count the link, but readers still come through it. Paste a page to see which links are nofollow."
+headline: "Do nofollow links help your SEO?"
 date: "2026-11-28"
-keyword: "rel nofollow"
-faq: [{"q": "What does rel nofollow do?", "a": "It tells search engines you do not want to vouch for the linked page. Google's documentation says to use it when sponsored or ugc do not apply and you would rather Google not associate your site with the page or crawl it from your site."}, {"q": "Does nofollow hide the referrer?", "a": "No. nofollow is read by search engines and changes nothing in the browser. The destination still gets the Referer header. Use noreferrer or a Referrer-Policy for that."}, {"q": "Can I combine nofollow with other rel values?", "a": "Yes. rel takes a space-separated list, such as rel=\"nofollow noreferrer\" or rel=\"ugc nofollow\". Google's documentation also accepts comma-separated values."}]
+updated: "2026-12-31"
+keyword: "do nofollow links help seo"
+faq: [{"q": "Do nofollow links help SEO?", "a": "Not reliably in rankings. Google treats nofollow as a hint and says it generally does not consider such links for ranking. They can still bring readers, and some of those readers may link to you normally."}, {"q": "Are nofollow links bad for SEO?", "a": "No. A nofollow link to your site is at worst not counted. Google recommends sponsored or nofollow for paid links, so there it protects both sites."}, {"q": "What is a dofollow link?", "a": "A normal link without nofollow, sponsored or ugc. There is no dofollow value in HTML, so writing rel=\"dofollow\" changes nothing."}, {"q": "Does nofollow stop Google from indexing a page?", "a": "No. Google can find the page through other links or a sitemap. To keep a page out of the index, allow crawling and use noindex on the page itself."}, {"q": "Does nofollow hide the referrer?", "a": "No. Browsers ignore nofollow, so the destination still gets the Referer header. Use noreferrer or a Referrer-Policy for that."}]
 ---
 
-# What rel nofollow tells search engines, and what it does not change
+# Do nofollow links help your SEO?
 
-<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time></p>
+<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-12-31">Updated 31 December 2026</time></p>
 
-<p class="lead">`rel` values on a link fall into two groups: ones search engines read, and ones the browser acts on. `nofollow` is in the first group. It changes how Google treats the link, and nothing about what the visitor's browser sends.</p>
+<p class="lead">Not much in rankings, as far as Google says. It treats <code>nofollow</code> as a hint and generally does not count the link. A nofollow link on a page people read still brings visitors. To see which links on a page are nofollow, paste its HTML here.</p>
 
-## What Google says
+<LinkCheck />
+
+Links that a script adds later are not in the page source, so they are missing here too.
+
+## What Google says about nofollow
+
+Until 2019, Google did not count nofollow links at all. Then it [changed the rule](https://developers.google.com/search/blog/2019/09/evolving-nofollow-new-ways-to-identify): `nofollow`, `sponsored` and `ugc` are now hints that help it decide which links to use. For crawling and indexing, that has applied since 1 March 2020.
+
+The same post says that in most cases nothing changes, and that such links are generally still not considered for ranking. So nobody outside Google can tell you that one nofollow link did or did not count.
+
+## Is a nofollow link worth having?
+
+Ask if you would want the link if Google did not exist.
+
+- **Yes:** a news article, a forum thread or a video description that people in your field read. They click, and some of them have sites of their own.
+- **No:** lists of profile pages, empty directories and comment spam. No reader comes from there.
+
+Do not pay for a link and ask for it to be normal. Google wants [paid links](https://developers.google.com/search/docs/essentials/spam-policies#link-spam) marked as `sponsored` or `nofollow`.
+
+## Which value to use on your own links
 
 [Google Search Central's page on qualifying outbound links](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links) defines three values:
 
@@ -34,6 +54,16 @@ For paid links, Google notes that `nofollow` was the earlier recommendation and 
 
 Normal links that you are happy to stand behind need no `rel` at all.
 
+## nofollow in robots meta tags
+
+A page can also say nofollow for all of its links at once:
+
+```html
+<meta name="robots" content="nofollow">
+```
+
+`noindex, nofollow` adds that the page should stay out of search results. The two do different jobs: `noindex` is about this page, `nofollow` is about the links on it.
+
 ## Browser values are a different job
 
 | Value | Read by | Effect |
@@ -50,32 +80,31 @@ So `rel="nofollow"` on a link to a partner does not hide your page from that par
 
 [rel="noopener noreferrer"](/blog/noopener-noreferrer) covers the browser values in detail.
 
-## Where people put nofollow
-
-- **Comments and forums:** `ugc`, or `ugc nofollow`, on links that visitors post.
-- **Ads, affiliate and paid links:** `sponsored`.
-- **Links you cannot vouch for** in other contexts: `nofollow`.
-- **Sitewide on every outbound link:** possible, but it also stops search engines from following links you would gladly endorse.
-
 ## Links that go through a redirect
 
 A link to a redirect service such as [Suparedirect](/) points at the redirect host, not the final site, so search engines see a link to your redirect URL. Suparedirect's redirect page is a small HTML page with a script, it sets no robots meta tag, and it is meant for people rather than crawlers. If you route outbound links through one, put the `rel` value you want on the link itself, and keep in mind that a self-hosted instance shows up in your logs and stats for every crawler that follows it.
 
-When the goal is privacy rather than search signals, `rel="noreferrer"` on the link or a `Referrer-Policy` header is enough wherever you control the HTML. A dereferer link helps where you can only paste a URL. [noreferrer, Referrer-Policy or a dereferer?](/guide/noreferrer-referrer-policy) walks through that choice.
-
 ## FAQ
 
-### What does rel nofollow do?
+### Do nofollow links help SEO?
 
-It tells search engines you do not want to vouch for the linked page. Google's documentation says to use it when sponsored or ugc do not apply and you would rather Google not associate your site with the page or crawl it from your site.
+Not reliably in rankings. Google treats nofollow as a hint and says it generally does not consider such links for ranking. They can still bring readers, and some of those readers may link to you normally.
+
+### Are nofollow links bad for SEO?
+
+No. A nofollow link to your site is at worst not counted. Google recommends sponsored or nofollow for paid links, so there it protects both sites.
+
+### What is a dofollow link?
+
+A normal link without nofollow, sponsored or ugc. There is no dofollow value in HTML, so writing rel="dofollow" changes nothing.
+
+### Does nofollow stop Google from indexing a page?
+
+No. Google can find the page through other links or a sitemap. To keep a page out of the index, allow crawling and use noindex on the page itself.
 
 ### Does nofollow hide the referrer?
 
-No. nofollow is read by search engines and changes nothing in the browser. The destination still gets the Referer header. Use noreferrer or a Referrer-Policy for that.
-
-### Can I combine nofollow with other rel values?
-
-Yes. rel takes a space-separated list, such as rel="nofollow noreferrer" or rel="ugc nofollow". Google's documentation also accepts comma-separated values.
+No. Browsers ignore nofollow, so the destination still gets the Referer header. Use noreferrer or a Referrer-Policy for that.
 
 ## Related posts
 
