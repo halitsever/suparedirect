@@ -5,6 +5,7 @@ import { withBase } from 'vitepress'
 const HOST_KEY = 'suparedirect-host'
 
 const target = ref('')
+const place = ref<'html' | 'url'>('html')
 const host = ref('')
 const copied = ref('')
 const testUrl = ref('')
@@ -49,7 +50,15 @@ const link = computed(() => {
   return `${base.value || 'https://your-suparedirect.example'}/?to=${encodeURIComponent(t)}`
 })
 
-const html = computed(() => (link.value ? `<a href="${link.value}">${normalizeTarget(target.value)}</a>` : ''))
+/** Typed text goes into copied HTML, so the characters HTML reads are escaped. */
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+const html = computed(() => {
+  const t = escapeHtml(normalizeTarget(target.value))
+  return t ? `<a href="${t}" rel="noreferrer">${t}</a>` : ''
+})
 
 const viaInstance = computed(() => (base.value && testUrl.value ? `${base.value}/?to=${encodeURIComponent(testUrl.value)}` : ''))
 
@@ -70,7 +79,12 @@ async function copy(text: string, what: string) {
       <label for="lg-target">URL to link to</label>
       <input id="lg-target" v-model="target" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://shop.example/search?q=tea&page=2" />
     </div>
-    <div class="lg-field">
+    <fieldset class="lg-place">
+      <legend>Where will the link go?</legend>
+      <label><input v-model="place" type="radio" name="lg-place" value="html" /><span>My own page, I can edit the HTML</span></label>
+      <label><input v-model="place" type="radio" name="lg-place" value="url" /><span>A forum, wiki or chat, only a URL fits</span></label>
+    </fieldset>
+    <div v-if="place === 'url'" class="lg-field">
       <label for="lg-host">Your Suparedirect address</label>
       <input id="lg-host" v-model="host" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://go.example.com" />
       <p v-if="hostError" class="lg-err">{{ hostError }}</p>
@@ -78,21 +92,24 @@ async function copy(text: string, what: string) {
     </div>
 
     <div class="lg-out" aria-live="polite">
-      <template v-if="link">
+      <template v-if="link && place === 'html'">
+        <p class="lg-label">HTML for your page, no server needed</p>
+        <div class="lg-row">
+          <code class="lg-code">{{ html }}</code>
+          <button type="button" class="lg-btn" @click="copy(html, 'html')">{{ copied === 'html' ? 'Copied' : 'Copy' }}</button>
+        </div>
+        <p class="lg-hint">The browser leaves out the Referer header when someone clicks this link. The address stays visible.</p>
+      </template>
+      <template v-else-if="link">
         <p class="lg-label">Anonymous link</p>
         <div class="lg-row">
           <code class="lg-code">{{ link }}</code>
           <button type="button" class="lg-btn" @click="copy(link, 'link')">{{ copied === 'link' ? 'Copied' : 'Copy' }}</button>
         </div>
-        <p class="lg-label">HTML</p>
-        <div class="lg-row">
-          <code class="lg-code">{{ html }}</code>
-          <button type="button" class="lg-btn" @click="copy(html, 'html')">{{ copied === 'html' ? 'Copied' : 'Copy' }}</button>
-        </div>
-        <p v-if="copied === 'select'" class="lg-err">The clipboard is blocked here. Select the text and copy it by hand.</p>
         <p v-if="!base" class="lg-hint">Add your Suparedirect address above to get a link you can share.</p>
       </template>
       <p v-else class="lg-hint">Type a URL to see its anonymous link.</p>
+      <p v-if="copied === 'select'" class="lg-err">The clipboard is blocked here. Select the text and copy it by hand.</p>
     </div>
 
     <div class="lg-test">
@@ -151,6 +168,45 @@ async function copy(text: string, what: string) {
   outline: none;
   border-color: var(--sr-violet);
   box-shadow: 0 0 0 3px rgba(124, 122, 249, 0.2);
+}
+.lg-place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.lg-place legend {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sr-ink-2);
+}
+.lg-place label {
+  position: relative;
+}
+.lg-place input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lg-place span {
+  display: block;
+  padding: 9px 14px;
+  border: 1px solid var(--sr-line-2);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lg-place input:checked + span {
+  border-color: var(--sr-violet);
+  background: rgba(124, 122, 249, 0.14);
+}
+.lg-place input:focus-visible + span {
+  outline: 2px solid var(--sr-violet);
+  outline-offset: 2px;
 }
 .lg-hint,
 .lg-err {

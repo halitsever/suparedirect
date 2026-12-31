@@ -1,11 +1,11 @@
 ---
 title: "Anonymous Link Generator: Hide the Referrer"
 titleTemplate: false
-description: "Turn any URL into an anonymous link for your Suparedirect instance, then test the referrer it sends against a page that prints document.referrer."
+description: "Paste a URL and get an anonymous link that hides where the click came from: HTML for your own page, or a plain redirect link. Then test what it sends."
 aside: false
 faq:
   - q: "Is there a public Suparedirect server I can use?"
-    a: "No. Suparedirect is self-hosted, and this generator builds links for the instance you run. Start one with docker run -p 3000:3000 halitsever/suparedirect:latest."
+    a: "No. Suparedirect is self-hosted, and this generator builds links for the instance you run. Start one with docker run -p 3000:3000 halitsever/suparedirect:latest. For a link on your own page you need no server."
   - q: "Why is the target URL encoded?"
     a: "So that characters such as & and ? in the target stay part of it. Without encoding, https://go.example/?to=https://shop.example/?a=1&b=2 would lose b=2."
   - q: "Does the link work without JavaScript?"
@@ -16,13 +16,25 @@ faq:
 
 # Anonymous link generator
 
-Paste a URL and get an anonymous link that opens it without a `Referer` header. The link goes through your own [Suparedirect](/) instance, which serves a page with `Referrer-Policy: no-referrer` and then sends the visitor on. Use it where you can only post a URL: forums, wikis, issue trackers, chat messages.
+Paste a URL and get an anonymous link: one that opens the page without telling it where the visitor came from. On your own page, one HTML attribute does it and you need no server. Where only a plain URL fits, such as a forum, wiki or chat, the link has to go through a redirect page like [Suparedirect](/).
 
 <LinkGenerator />
 
+## What an anonymous link hides
+
+| The site you link to sees | Normal link | Anonymous link |
+| --- | --- | --- |
+| The page the click came from | Often | No |
+| The visitor's IP address | Yes | Yes |
+| The visitor's browser | Yes | Yes |
+
+So it hides your page, not the visitor. It is also not a disguise: the target address can be read in the link, and it shows in the address bar after the click. To hide an IP address, the visitor needs a VPN or a proxy.
+
+"Often" is because browsers already shorten it. With the default policy, another site gets only your domain, not the full address of the page. [strict-origin-when-cross-origin](/blog/strict-origin-when-cross-origin) explains that default.
+
 ## How the link is built
 
-The format is the one Suparedirect reads in `src/index.ts`:
+On your own page the generator adds `rel="noreferrer"` to the link and escapes characters such as `&` for HTML. For a plain URL, the format is the one Suparedirect reads in `src/index.ts`:
 
 ```text
 https://<your-suparedirect>/?to=<target, percent-encoded>
@@ -44,7 +56,7 @@ The last one needs your instance to be reachable from your browser. If it shows 
 
 ## Run your own instance
 
-The generator needs a Suparedirect address. Start one with Docker:
+For links that must be a plain URL, the generator needs a Suparedirect address. Start one with Docker:
 
 ```bash
 docker run -p 3000:3000 halitsever/suparedirect:latest
@@ -60,7 +72,7 @@ If you can edit the link's HTML, `rel="noreferrer"` is enough. If you control th
 
 ### Is there a public Suparedirect server I can use?
 
-No. Suparedirect is self-hosted, and this generator builds links for the instance you run. Start one with `docker run -p 3000:3000 halitsever/suparedirect:latest`.
+No. Suparedirect is self-hosted, and this generator builds links for the instance you run. Start one with `docker run -p 3000:3000 halitsever/suparedirect:latest`. For a link on your own page you need no server.
 
 ### Why is the target URL encoded?
 
