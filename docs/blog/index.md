@@ -40,9 +40,9 @@ Where the Referer header sits in an HTTP request, how to see it in DevTools, sen
 
 Four ways to hide the referrer URL from the sites you link to: rel=noreferrer, a Referrer-Policy header, a meta tag, or a self-hosted dereferer link.
 
-## [Meta refresh and the Referer header: what a second refresh changes](/blog/meta-refresh-referrer)
+## [Does a double meta refresh pass the referrer?](/blog/meta-refresh-referrer)
 
-We tested single and double meta refresh redirects in Chrome: which Referer each hop sends, why the refresh page becomes the referrer, and what really hides it.
+A double meta refresh does not blank the referrer: the destination gets the last refresh page. Run it in your browser and see the HTML that sends none.
 
 ## [Redirecting with JavaScript, and what the Back button does after](/blog/javascript-redirect)
 

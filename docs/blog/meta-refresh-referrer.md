@@ -1,56 +1,56 @@
 ---
-title: "Does a Double Meta Refresh Hide the Referrer?"
+title: "Will a Double Meta Refresh Pass Referrers? Test It"
 titleTemplate: false
-description: "We tested single and double meta refresh redirects in Chrome: which Referer each hop sends, why the refresh page becomes the referrer, and what really hides it."
-headline: "Meta refresh and the Referer header: what a second refresh changes"
+description: "A double meta refresh does not blank the referrer: the destination gets the last refresh page. Run it in your browser and see the HTML that sends none."
+headline: "Does a double meta refresh pass the referrer?"
 date: "2026-11-28"
+updated: "2026-12-31"
 keyword: "will a double meta refresh pass referrers"
-faq: [{"q": "Does a meta refresh pass the referrer?", "a": "Yes. In our Chrome 157 tests the destination received a Referer header naming the page that did the refresh, trimmed by that page's referrer policy."}, {"q": "Does a double meta refresh hide the referrer?", "a": "It hides the original page, but so does a single refresh on another domain. The destination sees the last refresh page as the referrer, and the first refresh page still receives the original referrer."}, {"q": "How do I send no referrer at all?", "a": "Put a no-referrer policy on the page that navigates: a Referrer-Policy: no-referrer header or a meta referrer tag. With that, our test destination received no Referer header."}]
+faq: [{"q": "Will a double meta refresh pass referrers?", "a": "Yes. The destination receives the last refresh page as the referrer, in Chrome 159 and in the WebKit engine of macOS 26.7. The page the visitor started on is no longer in it."}, {"q": "Is a double meta refresh better than a single one?", "a": "Not for hiding the source. One refresh on another domain already replaces the source page with the refresh page. The second only adds a page load."}, {"q": "How do I send no referrer at all?", "a": "Put a no-referrer policy on the page that navigates: a Referrer-Policy: no-referrer header or a meta referrer tag. With that, the destination received no Referer header in both browsers."}, {"q": "Is a meta refresh bad for SEO?", "a": "Google follows it: a 0-second meta refresh counts as a permanent redirect and a delayed one as temporary. Google recommends a server-side redirect where you can use one."}]
 ---
 
-# Meta refresh and the Referer header: what a second refresh changes
+# Does a double meta refresh pass the referrer?
 
-<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time></p>
+<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-12-31">Updated 31 December 2026</time></p>
 
-<p class="lead">The double meta refresh is an old trick for hiding where visitors come from: send them to a page that refreshes to a second page that refreshes to the destination, and the destination supposedly sees no referrer. We built the chain on three test hostnames and watched the Referer header at every hop in Google Chrome 157.</p>
+<p class="lead">Yes. The destination still receives a referrer, but it is the last refresh page and not the page the visitor started on. Many guides say a double meta refresh leaves the referrer blank. In Chrome 159 and in Safari's engine it did not. Check your own browser here.</p>
 
-## The setup
+<RefreshTest />
 
-A local server answered on three names mapped to 127.0.0.1: `a.test` with the source page and its link, `c.test` with a page that does nothing but `<meta http-equiv="refresh" content="0; url=...">`, and `b.test` as the destination. Playwright clicked the link in headless Chrome, and every hop logged the `Referer` it received.
+All pages of this test are on one site, so you see full addresses. Towards another site, browsers cut the referrer down to the domain unless a page sets another [referrer policy](/blog/referrer-policy-best-practices).
 
-## What arrived at each hop
+## What each page received
 
-With the browser's default referrer policy on the source page:
+For a test across sites, a local server answered on three different hosts: one for the source page, one for the refresh pages and one for the destination. A script clicked the link, and the server logged the `Referer` header of every request. Chrome 159 and WebKit on macOS 26.7 gave the same result:
 
-| Chain | Referer at the refresh page | Referer at the destination |
-| --- | --- | --- |
-| single refresh on c.test | `http://a.test:4794/` | `http://c.test:4794/` |
-| double refresh on c.test | `http://a.test:4794/`, then the first refresh URL | `http://c.test:4794/` |
+- **Single refresh:** the refresh page received the source site. The destination received the refresh site.
+- **Double refresh:** the first refresh page received the source site, the second received the first, and the destination received the refresh site.
+- **Single refresh with `no-referrer`:** the refresh page received the source site. The destination received no `Referer` header.
 
-With `Referrer-Policy: unsafe-url` on the source page, so that it sends its full URL:
+Firefox was not tested. MDN says a [Refresh](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Refresh) sends a `Referer` if the referrer policy allows it. The test above shows what your version does.
 
-| Chain | Referer at the first refresh page | Referer at the destination |
-| --- | --- | --- |
-| single refresh on c.test | the full source URL, path and query included | `http://c.test:4794/` |
-| double refresh on c.test | the full source URL | `http://c.test:4794/` |
-| single refresh on a.test (own site) | the full source URL | `http://a.test:4794/` |
+## Why the second refresh adds nothing
 
-Three things follow:
+One refresh on another domain already replaces the source page with the refresh page. A second one makes the visitor wait for one more page and changes nothing in what the destination sees.
 
-1. **A meta refresh does send a Referer.** It is the URL of the page that did the refresh, cut down by that page's referrer policy. MDN's Referer page says the same: a navigation caused by a Refresh header or the equivalent meta tag sends a Referer if the referrer policy allows it.
-2. **The second refresh adds nothing.** One refresh on another hostname already replaced the source page with the refresh page as the referrer. The double version only made the visitor wait for one more page.
-3. **The first hop sees everything.** Whoever runs the refresh page receives the original referrer, with the full URL if the source page allows it. And a refresh page on your own domain still tells the destination your domain.
+The first refresh page sees everything. Whoever runs it receives the original referrer, with the full address if the source page's policy is `unsafe-url`. And a refresh page on your own domain still tells the destination your domain.
 
-## What actually removes the referrer
+The advice comes from a time when browsers differed. A [Stack Overflow answer from 2010](https://stackoverflow.com/questions/2985579/does-http-equiv-refresh-keep-referrer-info-and-metadata) found that Chrome sent a referrer after a refresh while Firefox and Internet Explorer did not.
 
-The policy of the page that starts the navigation decides. We added one tag to the refresh page:
+## The HTML that sends no referrer
+
+The policy of the page that starts the navigation decides. Add one tag to the refresh page:
 
 ```html
+<!doctype html>
+<meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="refresh" content="0; url=https://destination.example/">
+<title>Redirecting</title>
+<a href="https://destination.example/">Continue</a>
 ```
 
-and the destination received no `Referer` header at all. A `Referrer-Policy: no-referrer` response header on that page does the same, and so does `rel="noreferrer"` on a link you control. The [Referrer-Policy best practices](/blog/referrer-policy-best-practices) post lists every value.
+A `Referrer-Policy: no-referrer` response header on that page does the same, and so does `rel="noreferrer"` on a link you control.
 
 ## How Suparedirect does it
 
@@ -64,17 +64,21 @@ Apart from referrers, a meta refresh needs the HTML to load before it moves on. 
 
 ## FAQ
 
-### Does a meta refresh pass the referrer?
+### Will a double meta refresh pass referrers?
 
-Yes. In our Chrome 157 tests the destination received a Referer header naming the page that did the refresh, trimmed by that page's referrer policy.
+Yes. The destination receives the last refresh page as the referrer, in Chrome 159 and in the WebKit engine of macOS 26.7. The page the visitor started on is no longer in it.
 
-### Does a double meta refresh hide the referrer?
+### Is a double meta refresh better than a single one?
 
-It hides the original page, but so does a single refresh on another domain. The destination sees the last refresh page as the referrer, and the first refresh page still receives the original referrer.
+Not for hiding the source. One refresh on another domain already replaces the source page with the refresh page. The second only adds a page load.
 
 ### How do I send no referrer at all?
 
-Put a no-referrer policy on the page that navigates: a Referrer-Policy: no-referrer header or a meta referrer tag. With that, our test destination received no Referer header.
+Put a no-referrer policy on the page that navigates: a Referrer-Policy: no-referrer header or a meta referrer tag. With that, the destination received no Referer header in both browsers.
+
+### Is a meta refresh bad for SEO?
+
+Google follows it: a 0-second meta refresh counts as a permanent redirect and a delayed one as temporary. Google recommends a server-side redirect where you can use one.
 
 ## Related posts
 
