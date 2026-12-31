@@ -146,7 +146,7 @@ export default defineConfig({
             { text: 'strict-origin-when-cross-origin', link: '/blog/strict-origin-when-cross-origin' },
             { text: 'noopener noreferrer', link: '/blog/noopener-noreferrer' },
             { text: 'Referrer-Policy best practices', link: '/blog/referrer-policy-best-practices' },
-            { text: 'HTTP_REFERER in PHP and nginx', link: '/blog/http-referer-php-nginx' },
+            { text: 'HTTP_REFERER in PHP, nginx, Apache', link: '/blog/http-referer-php-nginx' },
             { text: 'How URL redirects work', link: '/blog/how-url-redirects-work' },
             { text: 'Target URL in the path', link: '/blog/redirect-service-url-in-path' },
             { text: 'Referer in an HTTP request', link: '/blog/referer-in-http-request' },

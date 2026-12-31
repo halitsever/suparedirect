@@ -1,5 +1,6 @@
 ---
-title: The Referer header and how to hide it
+title: "HTTP Referer Header: What It Sends and How to Hide It"
+titleTemplate: false
 description: What the HTTP Referer header contains, when browsers send or trim it, whether it can be spoofed, and the ways to hide it from the sites you link to.
 ---
 
@@ -25,7 +26,7 @@ Browsers send it on more than link clicks. Requests for images, scripts, stylesh
 
 - Analytics. The "referring sites" report in an analytics tool is built from this header or from `document.referrer`.
 - Logging and debugging, for example finding which page holds a broken link.
-- Hotlink protection, where an image server refuses requests whose referrer is another site.
+- Hotlink protection, where an image server refuses requests whose referrer is another site. The [HTTP_REFERER post](/blog/http-referer-php-nginx) has a form that writes such a rule.
 - A secondary check against cross-site request forgery.
 
 ## How much it reveals
@@ -40,7 +41,23 @@ It depends on the referrer policy in effect. With no policy set, current version
 
 So by default another site learns which site the visitor came from, but not which page. A page can loosen this. With `Referrer-Policy: unsafe-url` the full URL goes to every destination, including the path and query string. Anything that is part of a URL can leak this way, such as a search query or a password reset token.
 
+Try it with your own addresses:
+
+<PolicyCheck />
+
 Browsers never include the fragment (the part after `#`) or a username and password from the URL.
+
+## Referer and Origin
+
+`Origin` is a separate request header that looks similar and never contains a path:
+
+| | `Referer` | `Origin` |
+| --- | --- | --- |
+| Contains | Page address, or only the origin | Scheme, host and port |
+| Sent on a normal link click | Yes | No |
+| Sent on cross-origin `fetch` | Yes, unless a policy removes it | Yes |
+
+Servers use `Origin` for [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin) and for checks on form posts. For the page a visitor came from, only `Referer` helps.
 
 ## Why you might want to hide it
 
