@@ -20,9 +20,9 @@ What rel=noopener and rel=noreferrer each do on a link, why target=_blank alread
 
 See what Referer each Referrer-Policy value sends between two addresses, checked against Chrome. Best practices, plus nginx, Apache, IIS and Express setup.
 
-## [Reading HTTP_REFERER in PHP and nginx](/blog/http-referer-php-nginx)
+## [HTTP_REFERER in PHP, nginx and Apache](/blog/http-referer-php-nginx)
 
-How to read the Referer header as $_SERVER['HTTP_REFERER'] in PHP and $http_referer in nginx, why it is often empty, and why it cannot be trusted.
+Read HTTP_REFERER in PHP, nginx, Apache, Express or Django, find out why it is empty, and build a rule that blocks other sites from using your images.
 
 ## [How URL redirects work: 301, 302, meta refresh and JavaScript](/blog/how-url-redirects-work)
 

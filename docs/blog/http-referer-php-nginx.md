@@ -1,18 +1,19 @@
 ---
-title: "HTTP_REFERER in PHP and $http_referer in nginx"
+title: "HTTP_REFERER in PHP, nginx, Apache: Read or Block It"
 titleTemplate: false
-description: "How to read the Referer header as $_SERVER['HTTP_REFERER'] in PHP and $http_referer in nginx, why it is often empty, and why it cannot be trusted."
-headline: "Reading HTTP_REFERER in PHP and nginx"
+description: "Read HTTP_REFERER in PHP, nginx, Apache, Express or Django, find out why it is empty, and build a rule that blocks other sites from using your images."
+headline: "HTTP_REFERER: how to read it, and block other sites with it"
 date: "2026-11-28"
+updated: "2026-12-31"
 keyword: "http_referer"
 faq: [{"q": "Why is $_SERVER['HTTP_REFERER'] empty?", "a": "The browser did not send a Referer: the visitor typed the URL, came from an app, from an HTTPS page to HTTP, or through a link or page with a no-referrer policy."}, {"q": "Can HTTP_REFERER be faked?", "a": "Yes. Any client can send any value, so never use it for authentication or access control."}]
 ---
 
-# Reading HTTP_REFERER in PHP and nginx
+# HTTP_REFERER: how to read it, and block other sites with it
 
 <p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time></p>
 
-<p class="lead">On the server, the Referer header shows up as HTTP_REFERER in PHP and as $http_referer in nginx. Both give you whatever the client sent, which is often nothing and sometimes made up. Here is how to read it safely and what changes it.</p>
+<p class="lead">On the server, the Referer header shows up as HTTP_REFERER in PHP and as $http_referer in nginx. Both give you whatever the client sent, which is often nothing and sometimes made up. Here is how to read it safely, why it is missing, and a form that writes a hotlink rule for your server.</p>
 
 ## PHP: $_SERVER['HTTP_REFERER']
 
@@ -44,20 +45,30 @@ log_format combined '$remote_addr - $remote_user [$time_local] '
 
 A missing header shows up in the log as `"-"`.
 
-### Blocking hotlinks with valid_referers
+## Other servers and frameworks
 
-The [referer module](https://nginx.org/en/docs/http/ngx_http_referer_module.html) sets `$invalid_referer` when the header does not match a list:
+| Where | How to read it |
+| --- | --- |
+| Apache log or header | `%{Referer}i` |
+| Apache rewrite rule | `%{HTTP_REFERER}` |
+| Caddy | `{header.Referer}` |
+| Node.js http | `req.headers.referer` |
+| Express | `req.get('Referer')` |
+| Django | `request.META.get('HTTP_REFERER')` |
+| Rack and Rails | `request.referer` |
+| Go | `r.Referer()` |
 
-```nginx
-location /images/ {
-    valid_referers none blocked server_names *.example.com;
-    if ($invalid_referer) {
-        return 403;
-    }
-}
-```
+A missing header gives an empty string in Go, `undefined` in Node.js and Express, `None` in Django and `nil` in Rack.
 
-`none` allows requests without the header, and `blocked` allows headers that a proxy or firewall emptied (values that do not start with `http://` or `https://`). Keep `none` in the list: privacy settings, `rel="noreferrer"` and dereferer links all send no header, and those visitors are legitimate. The module's own docs say faking a Referer is "quite easy", so treat it as a filter for casual hotlinking, not as access control.
+## Block other sites from using your images
+
+Hotlinking is when another page shows an image straight from your server, so you pay for the traffic. List the sites that may do so and copy the rule. Subdomains are included, and everyone else gets a 403.
+
+<RefererRules />
+
+Leave requests without a Referer switched on. Privacy settings, `rel="noreferrer"` and dereferer links send no header, and those visitors are legitimate. In nginx that is what `none` does, while `blocked` lets through values that a proxy or firewall has emptied, meaning anything that does not start with `http://` or `https://`.
+
+The Apache, Caddy, PHP and Node.js rules were tested with 13 kinds of Referer, including `https://example.com.evil.test/` and `https://evil.test/example.com/`, and only the listed sites got through. The nginx rule follows the [referer module's documentation](https://nginx.org/en/docs/http/ngx_http_referer_module.html) and was not run. The same page calls faking a Referer "quite easy", so use these rules against casual hotlinking and never as access control.
 
 ## Why it is empty so often
 
