@@ -91,7 +91,7 @@ Google can follow JavaScript redirects when it renders the page, but a server-si
 ## Related posts
 
 - [How URL redirects work: 301, 302, meta refresh and JavaScript](/blog/how-url-redirects-work)
-- [Meta refresh and the Referer header](/blog/meta-refresh-referrer)
+- [Does a double meta refresh pass the referrer?](/blog/meta-refresh-referrer)
 - [Open redirects: why they are risky and how to lock one down](/blog/open-redirect)
 - [Inside an anonymous redirect, step by step](/guide/how-it-works)
 - [All posts](/blog/)

@@ -8,6 +8,7 @@ import Landing from './Landing.vue'
 import LinkGenerator from './LinkGenerator.vue'
 import PolicyCheck from './PolicyCheck.vue'
 import RefererRules from './RefererRules.vue'
+import RefreshTest from './RefreshTest.vue'
 
 export default {
   extends: DefaultTheme,
@@ -16,5 +17,6 @@ export default {
     app.component('LinkGenerator', LinkGenerator)
     app.component('PolicyCheck', PolicyCheck)
     app.component('RefererRules', RefererRules)
+    app.component('RefreshTest', RefreshTest)
   },
 } satisfies Theme
