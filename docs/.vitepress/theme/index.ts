@@ -10,6 +10,7 @@ import PolicyCheck from './PolicyCheck.vue'
 import RefererRules from './RefererRules.vue'
 import RefreshTest from './RefreshTest.vue'
 import LinkCheck from './LinkCheck.vue'
+import OpenerTest from './OpenerTest.vue'
 
 export default {
   extends: DefaultTheme,
@@ -20,5 +21,6 @@ export default {
     app.component('RefererRules', RefererRules)
     app.component('RefreshTest', RefreshTest)
     app.component('LinkCheck', LinkCheck)
+    app.component('OpenerTest', OpenerTest)
   },
 } satisfies Theme

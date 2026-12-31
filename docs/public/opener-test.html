@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Opener test | Suparedirect</title>
+  <meta name="description" content="Prints whether this tab can reach the page that opened it, and the referrer it received.">
+  <link rel="icon" href="/suparedirect/favicon.svg" type="image/svg+xml">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "dd7e54d3f48841c187d72d9dbb92a6b6"}'></script>
+  <style>
+    :root { color-scheme: dark; --bg: #07070b; --bg2: #0d0d14; --line: rgba(255,255,255,.1); --ink: #e8e8ee; --ink2: rgba(232,232,238,.7); --violet: #a3a1fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+    h1 { font-size: 28px; line-height: 1.2; margin: 0 0 16px; }
+    .box { margin-bottom: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); }
+    .label { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+    .value { margin: 0; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    p { color: var(--ink2); }
+    a { color: var(--violet); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>What can this tab see?</h1>
+    <div class="box">
+      <p class="label">window.opener on this page</p>
+      <p id="opener" class="value">Needs JavaScript.</p>
+    </div>
+    <div class="box">
+      <p class="label">document.referrer on this page</p>
+      <p id="ref" class="value">Needs JavaScript.</p>
+    </div>
+    <p id="verdict"></p>
+    <p>You can close this tab. The result is also on the page you came from.</p>
+  </main>
+  <script>
+    var opener = window.opener, referrer = document.referrer;
+    document.getElementById('opener').textContent = opener ? 'set: this tab can reach the page that opened it' : 'null';
+    document.getElementById('ref').textContent = referrer || '(empty)';
+    var id = location.hash.slice(1);
+    if (id && 'BroadcastChannel' in window) {
+      var channel = new BroadcastChannel('opener-test');
+      channel.postMessage({ id: id, opener: !!opener, referrer: referrer });
+    }
+  </script>
+</body>
+</html>
