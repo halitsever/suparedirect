@@ -30,7 +30,7 @@ The four ways to redirect a URL, what each status code means, how Google reads t
 
 ## [Redirect services with the target URL in the path](/blog/redirect-service-url-in-path)
 
-Path-style redirect URLs put the target after a slash instead of in ?to=. How they differ, where they break, and how to add a path route to Suparedirect.
+Write a redirect address with the target in the path or in ?to=, see what nginx, Apache and Caddy do to it, and add the path form to your own server.
 
 ## [The Referer in an HTTP request: how to read and test it](/blog/referer-in-http-request)
 
