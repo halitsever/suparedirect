@@ -11,6 +11,7 @@ import RefererRules from './RefererRules.vue'
 import RefreshTest from './RefreshTest.vue'
 import LinkCheck from './LinkCheck.vue'
 import OpenerTest from './OpenerTest.vue'
+import PathForms from './PathForms.vue'
 
 export default {
   extends: DefaultTheme,
@@ -22,5 +23,6 @@ export default {
     app.component('RefreshTest', RefreshTest)
     app.component('LinkCheck', LinkCheck)
     app.component('OpenerTest', OpenerTest)
+    app.component('PathForms', PathForms)
   },
 } satisfies Theme
