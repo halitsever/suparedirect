@@ -1,18 +1,23 @@
 ---
-title: "JavaScript Redirect: location.href, assign or replace"
+title: "JavaScript Redirect to a New URL: Copy the Script"
 titleTemplate: false
-description: "Redirect with JavaScript using location.href, assign or replace, tested in Chrome: which ones keep the page in history and why redirects during load differ."
+description: "Enter a URL and copy a JavaScript redirect that runs at once, after a delay or on a click. See what the Back button does with location.href and replace()."
 headline: "Redirecting with JavaScript, and what the Back button does after"
 date: "2026-11-28"
+updated: "2027-01-01"
 keyword: "javascript redirect"
 faq: [{"q": "How do I redirect to another page in JavaScript?", "a": "Set window.location.href to the new URL, or call location.assign(url). Use location.replace(url) when the current page should not stay in the browser history."}, {"q": "What is the difference between location.href and location.replace?", "a": "Setting href adds a history entry, so Back returns to the current page. replace swaps the current entry out, so Back skips it. During page load both behave like replace."}, {"q": "Is a JavaScript redirect good for SEO?", "a": "Google can follow JavaScript redirects when it renders the page, but a server-side 301 or 302 is clearer and works without JavaScript. Use a JavaScript redirect when you cannot send a status code."}]
 ---
 
 # Redirecting with JavaScript, and what the Back button does after
 
-<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time></p>
+<p class="post-meta">By <a href="https://halit.org">Halit Sever</a> · <time datetime="2026-11-28">28 November 2026</time> · Updated <time datetime="2027-01-01">1 January 2027</time></p>
 
 <p class="lead">A JavaScript redirect is one line, but the line you pick decides what the Back button does afterwards, and whether visitors can get back out at all. We tested the four common forms in Google Chrome 157, once while the page was still loading and once after it had loaded.</p>
+
+<RedirectScript />
+
+Put the HTML near the top of the page that should redirect. Anything above the script still shows for a moment.
 
 ## The four ways to write it
 
@@ -27,7 +32,7 @@ location.replace('https://example.com/')          // replace the current entry
 
 ## What Back does after each one
 
-Our test: a start page links to a redirect page, the redirect page sends the browser to a destination, then we read `history.length` and pressed Back.
+Our test: a start page links to a redirect page, the redirect page sends the browser to a destination, then we read `history.length` and went back one step with a script.
 
 | Method | Redirect while the page loads | Redirect after load |
 | --- | --- | --- |
@@ -39,9 +44,33 @@ Our test: a start page links to a redirect page, the redirect page sends the bro
 Two findings:
 
 - **During load, all four replace.** The [HTML Standard](https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-object-navigate) says that when the document is not yet completely loaded and there is no user activation, a navigation through `location` uses "replace". So an inline script that redirects right away never leaves its page in history, whichever method it uses.
-- **After load, only `replace` avoids the Back-button loop.** With the others, the redirect page stays in history. Back lands on it, it runs its script again and sends the visitor forward, and the visitor is stuck. In our run, pressing Back ended on the destination again.
+- **After load, only `replace` takes the page out of history.** With the others, the redirect page stays. Going back lands on it, it runs its script again and sends the visitor forward. In our run, going back ended on the destination again.
+- **Chrome's own Back button is kinder than that.** It [skips a page that redirected](https://chromium.googlesource.com/chromium/src/+/main/docs/history_manipulation_intervention.md) if the visitor never clicked or typed on it. One click on the page before the redirect is enough to bring the loop back, and other browsers have their own rules. So do not count on it.
 
 Use `replace()` for redirects, and `href` or `assign()` for navigation the user asked for, such as after a click or a form submit.
+
+## Redirect after a few seconds
+
+A delay is where the choice matters most, because the page has finished loading by then:
+
+```js
+setTimeout(() => location.replace('https://example.com/thanks'), 3000)
+```
+
+Most examples online use `location.href` here, which leaves the waiting page in history. Use a delay only when there is something to read, and always give a normal link next to it, so nobody has to wait.
+
+## Redirect and keep the query string
+
+A plain redirect drops `?utm_source=mail` and `#pricing`. To pass them on, build the address first:
+
+```js
+const url = new URL('/new-page', location.href)
+for (const [name, value] of new URLSearchParams(location.search)) url.searchParams.append(name, value)
+if (!url.hash) url.hash = location.hash
+location.replace(url)
+```
+
+`/new-page` is a path on the same site. A full address works too.
 
 ## A complete redirect page
 

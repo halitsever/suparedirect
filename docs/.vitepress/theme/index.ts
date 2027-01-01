@@ -12,6 +12,7 @@ import RefreshTest from './RefreshTest.vue'
 import LinkCheck from './LinkCheck.vue'
 import OpenerTest from './OpenerTest.vue'
 import PathForms from './PathForms.vue'
+import RedirectScript from './RedirectScript.vue'
 
 export default {
   extends: DefaultTheme,
@@ -24,5 +25,6 @@ export default {
     app.component('LinkCheck', LinkCheck)
     app.component('OpenerTest', OpenerTest)
     app.component('PathForms', PathForms)
+    app.component('RedirectScript', RedirectScript)
   },
 } satisfies Theme
