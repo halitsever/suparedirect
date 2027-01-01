@@ -46,7 +46,7 @@ A double meta refresh does not blank the referrer: the destination gets the last
 
 ## [Redirecting with JavaScript, and what the Back button does after](/blog/javascript-redirect)
 
-Redirect with JavaScript using location.href, assign or replace, tested in Chrome: which ones keep the page in history and why redirects during load differ.
+Enter a URL and copy a JavaScript redirect that runs at once, after a delay or on a click. See what the Back button does with location.href and replace().
 
 ## [Open redirects: why they are risky and how to lock one down](/blog/open-redirect)
 
